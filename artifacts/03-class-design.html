@@ -173,10 +173,19 @@ details.card > summary.card-h { grid-template-columns: auto minmax(0, 1fr) auto 
 
 <header class="top">
   <h1><span>03</span>Class tasarımı</h1>
-  <p class="sub">Bir sınıfın dışarıya nasıl açıldığı: modifier (1–4, hazırlanıyor), <code>package:meta</code> annotation'ları (5–8) ve library sınırı. Annotation çalışma anında bir şey yapmaz; analyzer'a, ekranda görünecek hatayı yazarken yakalatır. Her kartta hatalı satırın yanında bastırılan uyarının adı yazıyor.</p>
+  <p class="sub">Bir sınıfın dışarıya nasıl açıldığı: modifier (1–4), <code>package:meta</code> annotation'ları (5–8) ve library sınırı. Modifier derleyiciye, annotation analyzer'a yazdırır. Annotation çalışma anında bir şey yapmaz; analyzer'a, ekranda görünecek hatayı yazarken yakalatır. Her kartta hatalı satırın yanında bastırılan uyarının adı yazıyor.</p>
 </header>
 
 <nav class="toc" aria-label="Kartlar">
+  <div>
+    <p class="label"><a href="https://dart.dev/language/class-modifiers">Modifier</a></p>
+    <ol>
+      <li><a href="#k1"><b>1</b>sealed</a></li>
+      <li><a href="#k2"><b>2</b>final</a></li>
+      <li><a href="#k3"><b>3</b>interface, base</a></li>
+      <li><a href="#k4"><b>4</b>mixin class</a></li>
+    </ol>
+  </div>
   <div>
     <p class="label"><a href="https://pub.dev/documentation/meta/latest/meta/meta-library.html">package:meta</a></p>
     <ol>
@@ -191,8 +200,122 @@ details.card > summary.card-h { grid-template-columns: auto minmax(0, 1fr) auto 
 <div class="all">
   <p class="label">Bölümün hepsini kendi projende tara</p>
   <p class="hint">Önce bulduklarını dosya:satır olarak listeler, sen onaylayınca düzeltir. Bir kuralı bulamazsa "bulunamadı" der.</p>
-  <div class="prompts"><div class="prompt"><div class="pl">Düzelt</div><div class="txt">/dartadvance Projemi Bölüm 03 (Class tasarımı) annotation kurallarıyla tara: final olmayan alanlı state ve değer nesneleri (@immutable), sonucu atılan copyWith/withX/add çağrıları (@useResult), ekrandan doğrudan çağrılan emit/setState (@protected), super çağırmayan dispose/close override'ları (@mustCallSuper). Her kural için bulduğun yerleri dosya:satır ile listele, bulamadığını "bulunamadı" diye yaz. Düzeltmeye geçmeden önce listeyi göster.</div><button class="copy" type="button">Kopyala</button></div></div>
+  <div class="prompts"><div class="prompt"><div class="pl">Düzelt</div><div class="txt">/dartadvance Projemi Bölüm 03 (Class tasarımı) kurallarıyla tara: _/default'lu switch ile ayrılan durumlar (sealed), alt tiplenmemesi gereken ve == / hashCode'u olmayan değer sınıfları (final), repository sözleşmesi ile ortak önbellek tabanı karışmış sınıflar (interface, base), dışarıya iç listesini açan ortak sınıflar (mixin class), final olmayan alanlı state ve değer nesneleri (@immutable), sonucu atılan copyWith/withX/add çağrıları (@useResult), ekrandan doğrudan çağrılan emit/setState (@protected), super çağırmayan dispose/close override'ları (@mustCallSuper). Her kural için bulduğun yerleri dosya:satır ile listele, bulamadığını "bulunamadı" diye yaz. Düzeltmeye geçmeden önce listeyi göster.</div><button class="copy" type="button">Kopyala</button></div></div>
 </div>
+
+<section class="group">
+  <h2>Modifier</h2>
+  <p class="gl">Sınıfın dışarıdan nasıl kullanılabileceğini derleyiciye yazdırır. <a href="https://dart.dev/language/class-modifiers">dart.dev · class modifiers</a></p>
+
+  <details class="card" id="k1" name="kart">
+    <summary class="card-h"><span class="no">1</span><h3>sealed: reddedilen ödeme &quot;Bilinmiyor&quot; görünüyor</h3><a class="ref" href="https://dart.dev/language/class-modifiers#sealed">dart.dev · sealed</a></summary>
+    <div class="card-b">    <p class="scn">Ödeme ekranı: ödeme sonucu ekran metnine çevriliyor. Banka kartı reddetti: yetersiz bakiye.</p>
+    <p class="inp"><span class="label">Girdi</span>PaymentDeclined(&#x27;Yetersiz bakiye&#x27;)</p>
+    <div class="vs">
+      <div class="side bad">
+        <span class="tag">Olumsuz</span>
+        <code class="line">switch (result) { PaymentApproved() =&gt; ..., _ =&gt; 'Bilinmiyor' }</code>
+        <div class="scr"><div class="row tile"><span class="pin e">?</span><div><span class="t">Bilinmiyor</span><br><span class="s e">Reddedilen ödeme &quot;bilinmiyor&quot; göründü</span></div></div></div>
+        <p class="res">_ reddedileni yuttu; yeni alt tip eklense de uyarı gelmez.</p>
+      </div>
+      <div class="side good">
+        <span class="tag">Olumlu</span>
+        <code class="line">sealed class PaymentResult + _'siz switch</code>
+        <div class="scr"><div class="row tile"><span class="pin">💳</span><div><span class="t">Reddedildi: Yetersiz bakiye</span></div></div><span class="btn outline">Tekrar dene</span></div>
+        <p class="res">Her alt tip zorunlu; eksik olursa analyzer hata verir.</p>
+      </div>
+    </div>
+    <p class="why"><b>Neden:</b> <code>sealed</code> kök doğrudan oluşturulamaz, alt tipleri aynı library'de kapalıdır; <code>switch</code> hepsini kapsamazsa analyzer reddeder. <code>_</code> yazarsan yeni alt tip sessizce ona düşer. <code>sealed</code> geçişli değildir: alt tipi <code>final</code> yapmazsan dışarıdan extend edilir. Alt tipi olmayan tek sınıf için <code>final class</code> yeter.</p>
+    <div class="prompts">
+      <div class="prompt"><div class="pl">Düzelt</div><div class="txt">/dartadvance Projemde durumu `_`/default&#x27;lu switch ya da if-else zinciriyle ayıran yerleri bul, `sealed` aile + `_`&#x27;siz switch ile düzelt, test yaz.</div><button class="copy" type="button">Kopyala</button></div>
+      <div class="prompt"><div class="pl">Üret</div><div class="txt">/dartadvance Bana ödeme sonucunu (başarılı, reddedildi, beklemede) ekran metnine çeviren bir fonksiyon yaz.</div><button class="copy" type="button">Kopyala</button></div>
+    </div>
+    <p class="file">lib/features/03_class_design/model/payment_messages.dart</p>
+</div>
+  </details>
+
+  <details class="card" id="k2" name="kart">
+    <summary class="card-h"><span class="no">2</span><h3>final + ==: aynı kalem iki satır göründü</h3><a class="ref" href="https://dart.dev/language/class-modifiers#final">dart.dev · final</a></summary>
+    <div class="card-b">    <p class="scn">Fatura ekranı: aynı kalem (Kalem, 2 adet, 5,00 ₺) iki kez eklendi; aynı kalem tek satırda birleşmeli.</p>
+    <p class="inp"><span class="label">Girdi</span>InvoiceItem(&#x27;Kalem&#x27;, 2, 500) ve aynısı</p>
+    <div class="vs">
+      <div class="side bad">
+        <span class="tag">Olumsuz</span>
+        <code class="line">identical(a, b)</code>
+        <div class="scr"><div class="row tile"><span class="pin">🧾</span><div><span class="t">Kalem · 2 × 5,00 ₺</span></div></div><div class="row tile"><span class="pin e">🧾</span><div><span class="t">Kalem · 2 × 5,00 ₺</span><br><span class="s e">Aynı kalem 2 satır: toplam çift</span></div></div></div>
+        <p class="res">Referansa bakıldı, aynı değerli kalemler farklı sayıldı.</p>
+      </div>
+      <div class="side good">
+        <span class="tag">Olumlu</span>
+        <code class="line">a == b  (== ve hashCode override)</code>
+        <div class="scr"><div class="row tile"><span class="pin">🧾</span><div><span class="t">Kalem · 2 × 5,00 ₺</span><br><span class="s">Aynı kalem tek satırda</span></div></div></div>
+        <p class="res">Değere bakıldı, kalemler birleşti.</p>
+      </div>
+    </div>
+    <p class="why"><b>Neden:</b> <code>final class</code> başka library'den oluşturulur ama extend ve implement edilemez; <code>==</code> ve <code>hashCode</code> bir arada override edildiğinde alt sınıf bu eşitliği bozamaz. <code>final</code> aynı library'de hiçbir şeyi kısıtlamaz. Mock gereken sınıfı <code>final</code> yapma (bkz. kart 3).</p>
+    <div class="prompts">
+      <div class="prompt"><div class="pl">Düzelt</div><div class="txt">/dartadvance Projemde alt tiplenmemesi gereken değer sınıflarını bul, `final class` + `==`/`hashCode` ile düzelt, test yaz.</div><button class="copy" type="button">Kopyala</button></div>
+      <div class="prompt"><div class="pl">Üret</div><div class="txt">/dartadvance Bana faturadaki bir kalemi (ürün adı, adet, birim fiyat) tutan, eşitlik karşılaştırılabilen sınıf yaz.</div><button class="copy" type="button">Kopyala</button></div>
+    </div>
+    <p class="file">lib/features/03_class_design/model/invoice_item.dart</p>
+</div>
+  </details>
+
+  <details class="card" id="k3" name="kart">
+    <summary class="card-h"><span class="no">3</span><h3>base: aynı sipariş 3 kez API&#x27;den çekildi</h3><a class="ref" href="https://dart.dev/language/class-modifiers#interface">dart.dev · interface, base</a></summary>
+    <div class="card-b">    <p class="scn">Sipariş detay ekranı: müşteri adı API&#x27;den geliyor. Aynı sipariş üç kez açıldı.</p>
+    <p class="inp"><span class="label">Girdi</span>sipariş A1, 3 kez aç</p>
+    <div class="vs">
+      <div class="side bad">
+        <span class="tag">Olumsuz</span>
+        <code class="line">findCustomerWrong('A1') her seferinde fetch</code>
+        <div class="scr"><div class="row tile"><span class="pin">👤</span><div><span class="t">Ayşe Yılmaz</span><br><span class="s">Sipariş #A1, 3 kez açıldı</span></div></div><div class="row tile"><span class="pin e">☁</span><div><span class="t">3 API çağrısı</span></div></div></div>
+        <p class="res">Önbellek yok, her açılışta ağ.</p>
+      </div>
+      <div class="side good">
+        <span class="tag">Olumlu</span>
+        <code class="line">abstract base class CachedOrderRepository</code>
+        <div class="scr"><div class="row tile"><span class="pin">👤</span><div><span class="t">Ayşe Yılmaz</span><br><span class="s">Sipariş #A1, 3 kez açıldı</span></div></div><div class="row tile"><span class="pin">☁</span><div><span class="t">1 API çağrısı</span></div></div></div>
+        <p class="res">Ortak taban önbellekledi.</p>
+      </div>
+    </div>
+    <p class="why"><b>Neden:</b> Repository sözleşmesi <code>abstract interface class</code> olur: dışarıda yalnız <code>implements</code>, testte sahtelenir. Ortak mantık (önbellek, listener listesi) <code>abstract base class</code> olur: yalnız <code>extends</code>, alt tip <code>base</code>, <code>final</code> veya <code>sealed</code> olmak zorunda. Tek metotlu sözleşmede fonksiyon tipi yeter.</p>
+    <div class="prompts">
+      <div class="prompt"><div class="pl">Düzelt</div><div class="txt">/dartadvance Projemde repository sözleşmelerini ve ortak mantıklı tabanları bul, `abstract interface class` / `abstract base class` ile ayır, test yaz.</div><button class="copy" type="button">Kopyala</button></div>
+      <div class="prompt"><div class="pl">Üret</div><div class="txt">/dartadvance Bana siparişleri getiren bir repository sözleşmesi ve sonuçları önbellekleyen ortak bir taban yaz.</div><button class="copy" type="button">Kopyala</button></div>
+    </div>
+    <p class="file">lib/features/03_class_design/model/order_repository.dart</p>
+</div>
+  </details>
+
+  <details class="card" id="k4" name="kart">
+    <summary class="card-h"><span class="no">4</span><h3>mixin class: geçmiş dışarıdan silindi</h3><a class="ref" href="https://dart.dev/language/mixins#class-mixin-or-mixin-class">dart.dev · mixin class</a></summary>
+    <div class="card-b">    <p class="scn">Çalma listesi: değişiklikler geçmişe yazılıyor. Başka bir ekran listenin kendisini alıp temizliyor.</p>
+    <p class="inp"><span class="label">Girdi</span>&#x27;Şarkı eklendi&#x27;, &#x27;Başlık değişti&#x27;</p>
+    <div class="vs">
+      <div class="side bad">
+        <span class="tag">Olumsuz</span>
+        <code class="line">List&lt;String&gt; get entriesWrong =&gt; _entries</code>
+        <div class="scr"><div class="row tile"><span class="pin e">🕘</span><div><span class="t">Geçmiş boş</span><br><span class="s e">Başka bir ekran clear() çağırdı</span></div></div></div>
+        <p class="res">İç liste açıldı, geçmiş silindi.</p>
+      </div>
+      <div class="side good">
+        <span class="tag">Olumlu</span>
+        <code class="line">List.unmodifiable(_entries)</code>
+        <div class="scr"><div class="row tile"><span class="pin">🕘</span><div><span class="t">Şarkı eklendi</span></div></div><div class="row tile"><span class="pin">🕘</span><div><span class="t">Başlık değişti</span><br><span class="s">clear() reddedildi, geçmiş korundu</span></div></div></div>
+        <p class="res">Kopya verildi, geçmiş duruyor.</p>
+      </div>
+    </div>
+    <p class="why"><b>Neden:</b> <code>mixin class</code> hem <code>with</code> hem <code>extends</code> ile kullanılır; <code>extends</code> ya da <code>implements</code> yapması ve constructor parametresi olması bildirimi geçersiz kılar. Durumu private tut, dışarıya <code>List.unmodifiable</code> ver. Yeni kodda saf <code>mixin</code> ya da saf <code>class</code> tercih et.</p>
+    <div class="prompts">
+      <div class="prompt"><div class="pl">Düzelt</div><div class="txt">/dartadvance Projemde hem `with` hem `extends` ile kullanılan ortak sınıfları bul, `mixin class` ile birleştir, test yaz.</div><button class="copy" type="button">Kopyala</button></div>
+      <div class="prompt"><div class="pl">Üret</div><div class="txt">/dartadvance Bana hem bir sınıfa karıştırılabilen hem miras alınabilen, çalma listesi değişikliklerini kaydeden sınıf yaz.</div><button class="copy" type="button">Kopyala</button></div>
+    </div>
+    <p class="file">lib/features/03_class_design/model/playlist_history.dart</p>
+</div>
+  </details>
+
+</section>
 
 <section class="group">
   <h2>Annotation (package:meta)</h2>

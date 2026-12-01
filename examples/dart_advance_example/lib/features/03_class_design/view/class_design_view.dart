@@ -12,7 +12,10 @@ import 'package:dart_advance_example/features/home/view/topic_examples_view.dart
 import 'package:flutter/material.dart';
 
 part 'class_design_examples.dart';
-part 'example/01_04_modifier_examples.dart';
+part 'example/01_sealed_example.dart';
+part 'example/02_final_example.dart';
+part 'example/03_interface_base_example.dart';
+part 'example/04_mixin_class_example.dart';
 part 'example/05_immutable_example.dart';
 part 'example/06_use_result_example.dart';
 part 'example/07_protected_example.dart';
