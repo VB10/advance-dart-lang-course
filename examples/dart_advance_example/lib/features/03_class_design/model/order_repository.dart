@@ -2,13 +2,21 @@ abstract interface class OrderRepository {
   String? findCustomer(String orderId);
 }
 
+/// Olumsuz taraf için taban: düz `abstract class`, dışarıdan `implements` serbest.
+abstract class LooseCachedRepository implements OrderRepository {
+  final Map<String, String> cache = {};
+
+  @override
+  String? findCustomer(String orderId) =>
+      cache[orderId] ??= fetch(orderId) ?? '';
+
+  String? fetch(String orderId);
+}
+
+/// Olumlu taraf için taban: `base`, dışarıdan yalnızca `extends`.
 abstract base class CachedOrderRepository implements OrderRepository {
   final Map<String, String> _cache = {};
 
-  // Olumsuz: önbelleği kullanmaz; aynı sipariş her aramada yeniden getirilir → 3 arama, 3 çağrı.
-  String? findCustomerWrong(String orderId) => fetch(orderId);
-
-  // Olumlu: ortak taban önbellekler (`base`, alt sınıf `extends`); 3 arama → 1 çağrı.
   @override
   String? findCustomer(String orderId) {
     final cached = _cache[orderId];
@@ -19,15 +27,4 @@ abstract base class CachedOrderRepository implements OrderRepository {
   }
 
   String? fetch(String orderId);
-}
-
-/// Sipariş detay ekranında müşteri adını API'den getiren repository.
-final class ApiOrderRepository extends CachedOrderRepository {
-  int fetches = 0;
-
-  @override
-  String? fetch(String orderId) {
-    fetches++;
-    return 'Ayşe Yılmaz';
-  }
 }

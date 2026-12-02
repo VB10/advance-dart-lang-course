@@ -88,14 +88,17 @@ final class Money {
 **Kabul:** Bulunan sınıflar `final`, `==` ve `hashCode` birlikte override edilmiş; test eşit/eşit olmayan durumları doğrular.
 
 ## 3. interface vs base (3.0)
-**Ne:** `abstract interface class` dışarıda yalnızca `implements` edilir; `abstract base class` yalnızca `extends` edilir ve **base transitivity** uygulanır: alt tip `base`, `final` veya `sealed` olmak zorunda (düz `class` analyzer'da hata).
+**Ne:** `abstract interface class` yalnızca sözleşmedir: dışarıda sadece `implements` edilir (testte sahte yazmak kolay). `abstract base class` ortak davranış taşır: dışarıda sadece `extends` edilir, `implements` yasaktır; böylece hiçbir alt tip önbelleği ya da ortak mantığı atlayıp sözleşmeyi taklit edemez. **Base transitivity:** alt tip `base`, `final` ya da `sealed` olmak zorunda; düz `class` olursa biri onu `implements` edip garantiyi arkadan delerdi (analyzer reddeder).
 **Ne zaman:** Repository sözleşmesi = `abstract interface class`; ortak mantık (cache, listener listesi) = `abstract base class`. **Gerekmez:** Tek metotlu sözleşme, fonksiyon tipi yeter.
 <!-- snippet: 03_class_design/interface_vs_base -->
 ```dart
-// Düzelt: /dartadvance Projemde repository sözleşmelerini ve ortak mantıklı tabanları bul,
-//    `abstract interface class` / `abstract base class` ile ayır, test yaz.
-// Üret: /dartadvance Bana siparişleri getiren bir repository sözleşmesi ve sonuçları
-//    önbellekleyen ortak bir taban yaz.
+// Düzelt: /dartadvance Projemde repository sözleşmesi ile ortak davranışlı (önbellek, listener
+//    listesi) tabanın aynı düz `abstract class`ta karıştığı yerleri bul. Sözleşmeyi
+//    `abstract interface class`, ortak davranışı `abstract base class` (alt sınıflar `final`)
+//    ile ayır; `implements` ile ortak davranışı atlayan sınıfları listele, test yaz.
+// Üret: /dartadvance Bana siparişleri getiren bir repository sözleşmesi (interface) ve
+//    sonuçları önbellekleyen ortak bir taban (base) yaz; taban ayrı dosyada, kullanan sınıf
+//    `final` olsun, 3 aramada tek API çağrısı olduğunu test et.
 
 // ✗ class Bad extends ProductRepository {}  // analyzer: interface can't be extended
 // Pure contract: outside code can only `implements` it (e.g. a test fake).
@@ -103,8 +106,10 @@ abstract interface class ProductRepository {
   Future<String?> findName(String productId);
 }
 
-// ✗ class Fake implements CachedProductRepository {}  // analyzer: base can't be implemented
-// Shared logic: outside code can only `extends` it (as `base`/`final`).
+// ✗ class Skips implements CachedProductRepository {}  // analyzer: base can't be implemented
+// ✗ class Plain extends CachedProductRepository {}  // analyzer: subtype must be base/final/sealed
+// Shared logic: outside code can only `extends` it, so every subtype keeps the cache;
+// the subtype is `final`, or someone could `implements` it and skip the cache again.
 abstract base class CachedProductRepository implements ProductRepository {
   final Map<String, String> _cache = {};
 
@@ -120,10 +125,10 @@ abstract base class CachedProductRepository implements ProductRepository {
   Future<String?> fetchName(String productId);
 }
 ```
-**Tuzak:** `base` sınıfı başka library'de düz `class` ile extend edemezsin; alt tipi `final class` yaz (testteki `_CountingRepository`). Interface'i ise test library'sinde sahte olarak implement edebilirsin (`_FakeRepository`).
-**Düzelt (mevcut proje):** > "/dartadvance Projemde repository sözleşmelerini ve ortak mantıklı tabanları bul, `abstract interface class` / `abstract base class` ile ayır, test yaz."
-**Üret (yeni kod):** > "/dartadvance Bana siparişleri getiren bir repository sözleşmesi ve sonuçları önbellekleyen ortak bir taban yaz."
-**Kabul:** Test, interface'i `implements` ile sahteler; base'i `final class ... extends` ile kullanır; paylaşılan mantık test edilir.
+**Tuzak:** Taban düz `abstract class` kalırsa biri `implements` ile kendi sürümünü yazar ve önbellek sessizce atlanır (uygulamada 3 arama 3 API çağrısı). `base` bunu analyzer'a reddettirir. `base` sınıfı başka library'de düz `class` ile extend edemezsin; alt tipi `final class` yaz. Interface'i test library'sinde sahte olarak `implements` edebilirsin.
+**Düzelt (mevcut proje):** > "/dartadvance Projemde repository sözleşmesi ile ortak davranışlı (önbellek, listener listesi) tabanın aynı düz `abstract class`ta karıştığı yerleri bul. Sözleşmeyi `abstract interface class`, ortak davranışı `abstract base class` (alt sınıflar `final`) ile ayır; `implements` ile ortak davranışı atlayan sınıfları listele, test yaz."
+**Üret (yeni kod):** > "/dartadvance Bana siparişleri getiren bir repository sözleşmesi (interface) ve sonuçları önbellekleyen ortak bir taban (base) yaz; taban ayrı dosyada, kullanan sınıf `final` olsun, 3 aramada tek API çağrısı olduğunu test et."
+**Kabul:** Test, interface'i `implements` ile sahteler; base'i `final class ... extends` ile kullanır; paylaşılan mantık (önbellek) test edilir; `implements` ile yazılmış, önbelleği atlayan bir sürüm kalmaz.
 
 ## 4. mixin class (3.0)
 **Ne:** `mixin class` hem `with` hem `extends` ile kullanılır; `abstract mixin class` ise construct edilemez.

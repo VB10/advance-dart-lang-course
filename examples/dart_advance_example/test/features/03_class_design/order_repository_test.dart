@@ -1,4 +1,5 @@
 import 'package:dart_advance_example/features/03_class_design/model/order_repository.dart';
+import 'package:dart_advance_example/features/03_class_design/model/order_repository_clients.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _FakeRepository implements OrderRepository {
@@ -7,11 +8,11 @@ class _FakeRepository implements OrderRepository {
 }
 
 void main() {
-  test('base caches, uncached lookup fetches every time', () {
-    final wrong = ApiOrderRepository();
+  test('base caches, a hand-rolled implements skips the cache', () {
+    final wrong = HandRolledOrderRepository();
     final right = ApiOrderRepository();
     for (var i = 0; i < 3; i++) {
-      wrong.findCustomerWrong('A1');
+      wrong.findCustomer('A1');
       right.findCustomer('A1');
     }
     expect(wrong.fetches, 3);
