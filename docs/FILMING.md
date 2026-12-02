@@ -200,11 +200,12 @@ Bölüm sonunda kural dosyasındaki **Pekiştirme** iki alıştırmasını ver; 
 
 ### 3. interface vs base (3.0)
 - **Aç:** `examples/lib/03_class_design/interface_vs_base.dart`
-- **Söyle:** `abstract interface class` dışarıda yalnızca `implements` edilir; `abstract base class` yalnızca `extends` edilir ve **base transitivity** uygulanır: alt tip `base`, `final` veya `sealed` olmak zorunda (düz `class` analyzer'da hata).
-- **Tuzak:** `base` sınıfı başka library'de düz `class` ile extend edemezsin; alt tipi `final class` yaz (testteki `_CountingRepository`). Interface'i ise test library'sinde sahte olarak implement edebilirsin (`_FakeRepository`).
-- **Düzelt:** "/dartadvance Projemde repository sözleşmelerini ve ortak mantıklı tabanları bul, `abstract interface class` / `abstract base class` ile ayır, test yaz."
-- **Üret:** "/dartadvance Bana siparişleri getiren bir repository sözleşmesi ve sonuçları önbellekleyen ortak bir taban yaz."
-- **Kıyasla:** Test, interface'i `implements` ile sahteler; base'i `final class ... extends` ile kullanır; paylaşılan mantık test edilir.
+- **Söyle:** `abstract interface class` yalnızca sözleşmedir: dışarıda `implements` edilir, `extends` edilemez. `abstract base class` ortak davranış taşır: dışarıda yalnızca `extends` edilir, `implements` yasaktır; böylece hiçbir alt tip önbelleği atlayıp sözleşmeyi taklit edemez. Alt tip `base`, `final` ya da `sealed` olmak zorunda (düz `class` olsaydı biri onu `implements` edip garantiyi delerdi). Bu kısıtlar library dışında geçerli: aynı dosyada serbest.
+- **Tuzak:** taban düz `abstract class` kalırsa biri `implements` ile kendi sürümünü yazar, önbellek atlanır, 3 arama 3 API çağrısı olur (uygulamada `HandRolledOrderRepository`). `base` bunu analyzer'a reddettirir.
+- **Göster:** `order_repository_clients.dart` içinde `// ✗` satırının `//`'sini sil, IDE'nin hatasını oku, geri koy.
+- **Düzelt:** "/dartadvance Projemde repository sözleşmesi ile ortak davranışlı (önbellek, listener listesi) tabanın aynı düz `abstract class`ta karıştığı yerleri bul. Sözleşmeyi `abstract interface class`, ortak davranışı `abstract base class` (alt sınıflar `final`) ile ayır; `implements` ile ortak davranışı atlayan sınıfları listele, test yaz."
+- **Üret:** "/dartadvance Bana siparişleri getiren bir repository sözleşmesi (interface) ve sonuçları önbellekleyen ortak bir taban (base) yaz; taban ayrı dosyada, kullanan sınıf `final` olsun, 3 aramada tek API çağrısı olduğunu test et."
+- **Kıyasla:** Test, interface'i `implements` ile sahteler; base'i `final class ... extends` ile kullanır; paylaşılan mantık (önbellek) test edilir; `implements` ile önbelleği atlayan sürüm kalmaz.
 
 ### 4. mixin class (3.0)
 - **Aç:** `examples/lib/03_class_design/mixin_class.dart`

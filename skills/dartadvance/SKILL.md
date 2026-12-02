@@ -60,7 +60,7 @@ aynı kural `examples/dart_advance_example` uygulamasında bozuk ve düzgün ekr
 | --- | --- | --- |
 | 01 | [rules/01-builtin-types.md](rules/01-builtin-types.md) | Kuruş `int`, `%`, `~/`, JSON `num`, `tryParse`, `characters`, Türkçe slug + raw `RegExp`, record anahtar, UTC `toLocal`, `late final`/getter, cascade, `?..` |
 | 02 | [rules/02-typedefs.md](rules/02-typedefs.md) | Function typedef ve isimli parametre, `Json` alias, alias yeni tip değil (`extension type`), record alias, `AsyncResult<T>`, record mu class mı |
-| 03 | [rules/03-class-design.md](rules/03-class-design.md) | `sealed`, `final`, `base`, `interface`, `mixin class`; `@immutable`, `@useResult`, `@protected`, `@mustCallSuper`; `_` gizliliği, `part` |
+| 03 | [rules/03-class-design.md](rules/03-class-design.md) | `sealed`, `final`, `interface` (sözleşme) / `base` (ortak davranış, `implements` yasağı, alt tip `final`), `mixin class`; `@immutable`, `@useResult`, `@protected`, `@mustCallSuper`; `_` gizliliği, `part` |
 | 04 | [rules/04-collection.md](rules/04-collection.md) | `firstWhereOrNull`, `groupBy`, Equality, `slices`, `sortedBy`, `PriorityQueue`, `IList`, `?` element |
 | 05 | [rules/05-event-loop-future.md](rules/05-event-loop-future.md) | Event loop, `Future.wait`, timeout |
 | 06 | [rules/06-streams.md](rules/06-streams.md) | Stream, broadcast, `async*`, abonelik |
