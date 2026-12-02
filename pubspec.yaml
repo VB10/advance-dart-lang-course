@@ -3,7 +3,7 @@ description: dartadvance — advanced Dart skill for Clean Architecture Flutter 
 publish_to: none
 
 environment:
-  sdk: '>=3.13.0 <3.14.0'
+  sdk: '>=3.13.0 <3.15.0'
 
 workspace:
   - examples
