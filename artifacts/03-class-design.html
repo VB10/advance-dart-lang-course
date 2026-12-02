@@ -279,12 +279,12 @@ details.card > summary.card-h { grid-template-columns: auto minmax(0, 1fr) auto 
         <p class="res">base implements'i yasaklar, önbellek her alt tipte çalışır.</p>
       </div>
     </div>
-    <p class="why"><b>Neden:</b> <code>abstract interface class</code> yalnızca sözleşmedir: dışarıda sadece <code>implements</code> edilir, testte sahte yazmak kolay. <code>abstract base class</code> ortak davranış (önbellek) taşır: dışarıda sadece <code>extends</code> edilir, <code>implements</code> yasaktır; böylece kimse önbelleği atlayıp sözleşmeyi taklit edemez. Alt sınıf da <code>base</code>, <code>final</code> ya da <code>sealed</code> olmak zorunda: düz <code>class</code> olsaydı biri onu <code>implements</code> edip garantiyi arkadan delerdi. Tek metotlu sözleşmede fonksiyon tipi yeter.</p>
+    <p class="why"><b>Neden:</b> <code>abstract interface class</code> yalnızca sözleşmedir: dışarıda sadece <code>implements</code> edilir, testte sahte yazmak kolay. <code>abstract base class</code> ortak davranış (önbellek) taşır: dışarıda sadece <code>extends</code> edilir, <code>implements</code> yasaktır; böylece kimse önbelleği atlayıp sözleşmeyi taklit edemez. Alt sınıf da <code>base</code>, <code>final</code> ya da <code>sealed</code> olmak zorunda: düz <code>class</code> olsaydı biri onu <code>implements</code> edip garantiyi arkadan delerdi. Bu kısıtlar library dışında geçerlidir, aynı dosyada serbesttir; bu yüzden kod iki dosyada: sözleşme ve tabanlar bir dosyada, onları kullanan sınıflar diğerinde. Tek metotlu sözleşmede fonksiyon tipi yeter.</p>
     <div class="prompts">
       <div class="prompt"><div class="pl">Düzelt</div><div class="txt">/dartadvance Projemde repository sözleşmelerini ve ortak mantıklı tabanları bul, `abstract interface class` / `abstract base class` ile ayır, test yaz.</div><button class="copy" type="button">Kopyala</button></div>
       <div class="prompt"><div class="pl">Üret</div><div class="txt">/dartadvance Bana siparişleri getiren bir repository sözleşmesi ve sonuçları önbellekleyen ortak bir taban yaz.</div><button class="copy" type="button">Kopyala</button></div>
     </div>
-    <p class="file">lib/features/03_class_design/model/order_repository.dart</p>
+    <p class="file">lib/features/03_class_design/model/order_repository.dart · order_repository_clients.dart</p>
 </div>
   </details>
 
