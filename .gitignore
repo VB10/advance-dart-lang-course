@@ -16,3 +16,6 @@
 # Python
 __pycache__/
 *.pyc
+
+# Serena (local tool cache)
+.serena/
