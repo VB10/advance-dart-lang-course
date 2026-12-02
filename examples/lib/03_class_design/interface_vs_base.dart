@@ -9,8 +9,10 @@ abstract interface class ProductRepository {
   Future<String?> findName(String productId);
 }
 
-// ✗ class Fake implements CachedProductRepository {}  // analyzer: base can't be implemented
-// Shared logic: outside code can only `extends` it (as `base`/`final`).
+// ✗ class Skips implements CachedProductRepository {}  // analyzer: base can't be implemented
+// ✗ class Plain extends CachedProductRepository {}  // analyzer: subtype must be base/final/sealed
+// Shared logic: outside code can only `extends` it, so every subtype keeps the cache;
+// the subtype is `final`, or someone could `implements` it and skip the cache again.
 abstract base class CachedProductRepository implements ProductRepository {
   final Map<String, String> _cache = {};
 

@@ -2,14 +2,14 @@ part of '../class_design_view.dart';
 
 final class _InterfaceBaseExample {
   TopicExample build() {
-    final wrongRepo = ApiOrderRepository();
+    final wrongRepo = HandRolledOrderRepository();
     final repo = ApiOrderRepository();
     for (var i = 0; i < 3; i++) {
-      wrongRepo.findCustomerWrong('A1');
+      wrongRepo.findCustomer('A1');
       repo.findCustomer('A1');
     }
     return TopicExample(
-      title: 'base: aynı sipariş 3 kez API\'den çekildi',
+      title: 'base: elle yazılan sürüm önbelleği atladı',
       negative: _OrderDetailPreview(fetches: wrongRepo.fetches),
       positive: _OrderDetailPreview(fetches: repo.fetches),
     );

@@ -262,24 +262,24 @@ details.card > summary.card-h { grid-template-columns: auto minmax(0, 1fr) auto 
   </details>
 
   <details class="card" id="k3" name="kart">
-    <summary class="card-h"><span class="no">3</span><h3>base: aynı sipariş 3 kez API&#x27;den çekildi</h3><a class="ref" href="https://dart.dev/language/class-modifiers#interface">dart.dev · interface, base</a></summary>
-    <div class="card-b">    <p class="scn">Sipariş detay ekranı: müşteri adı API&#x27;den geliyor. Aynı sipariş üç kez açıldı.</p>
+    <summary class="card-h"><span class="no">3</span><h3>base: elle yazılan sürüm önbelleği atladı</h3><a class="ref" href="https://dart.dev/language/class-modifiers#interface">dart.dev · interface, base</a></summary>
+    <div class="card-b">    <p class="scn">Sipariş detay ekranı: müşteri adı API'den geliyor, aynı sipariş üç kez açıldı. Ekipten biri ortak taban sınıfı kullanmak yerine kendi sürümünü <code>implements</code> ile yazmış.</p>
     <p class="inp"><span class="label">Girdi</span>sipariş A1, 3 kez aç</p>
     <div class="vs">
       <div class="side bad">
         <span class="tag">Olumsuz</span>
-        <code class="line">findCustomerWrong('A1') her seferinde fetch</code>
+        <code class="line">class HandRolled implements LooseCachedRepository</code>
         <div class="scr"><div class="row tile"><span class="pin">👤</span><div><span class="t">Ayşe Yılmaz</span><br><span class="s">Sipariş #A1, 3 kez açıldı</span></div></div><div class="row tile"><span class="pin e">☁</span><div><span class="t">3 API çağrısı</span></div></div></div>
-        <p class="res">Önbellek yok, her açılışta ağ.</p>
+        <p class="res">Taban düz class: implements serbest, önbellek atlandı.</p>
       </div>
       <div class="side good">
         <span class="tag">Olumlu</span>
-        <code class="line">abstract base class CachedOrderRepository</code>
+        <code class="line">abstract base class + final alt sınıf</code>
         <div class="scr"><div class="row tile"><span class="pin">👤</span><div><span class="t">Ayşe Yılmaz</span><br><span class="s">Sipariş #A1, 3 kez açıldı</span></div></div><div class="row tile"><span class="pin">☁</span><div><span class="t">1 API çağrısı</span></div></div></div>
-        <p class="res">Ortak taban önbellekledi.</p>
+        <p class="res">base implements'i yasaklar, önbellek her alt tipte çalışır.</p>
       </div>
     </div>
-    <p class="why"><b>Neden:</b> Repository sözleşmesi <code>abstract interface class</code> olur: dışarıda yalnız <code>implements</code>, testte sahtelenir. Ortak mantık (önbellek, listener listesi) <code>abstract base class</code> olur: yalnız <code>extends</code>, alt tip <code>base</code>, <code>final</code> veya <code>sealed</code> olmak zorunda. Tek metotlu sözleşmede fonksiyon tipi yeter.</p>
+    <p class="why"><b>Neden:</b> <code>abstract interface class</code> yalnızca sözleşmedir: dışarıda sadece <code>implements</code> edilir, testte sahte yazmak kolay. <code>abstract base class</code> ortak davranış (önbellek) taşır: dışarıda sadece <code>extends</code> edilir, <code>implements</code> yasaktır; böylece kimse önbelleği atlayıp sözleşmeyi taklit edemez. Alt sınıf da <code>base</code>, <code>final</code> ya da <code>sealed</code> olmak zorunda: düz <code>class</code> olsaydı biri onu <code>implements</code> edip garantiyi arkadan delerdi. Tek metotlu sözleşmede fonksiyon tipi yeter.</p>
     <div class="prompts">
       <div class="prompt"><div class="pl">Düzelt</div><div class="txt">/dartadvance Projemde repository sözleşmelerini ve ortak mantıklı tabanları bul, `abstract interface class` / `abstract base class` ile ayır, test yaz.</div><button class="copy" type="button">Kopyala</button></div>
       <div class="prompt"><div class="pl">Üret</div><div class="txt">/dartadvance Bana siparişleri getiren bir repository sözleşmesi ve sonuçları önbellekleyen ortak bir taban yaz.</div><button class="copy" type="button">Kopyala</button></div>
