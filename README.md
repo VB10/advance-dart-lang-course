@@ -30,7 +30,11 @@ Kaynak HTML ve tam liste: [artifacts/README.md](artifacts/README.md).
 
 ## Videolar
 
-1. [Bölüm 01 · Built-in types](https://www.youtube.com/watch?v=xmNuHtmYhDY)
+Oynatma listesi: [Dart Advance](https://www.youtube.com/playlist?list=PLITtB5vR1x3U)
+
+1. [Bölüm 01 · Built-in types](https://www.youtube.com/watch?v=xmNuHtmYhDY&list=PLITtB5vR1x3U)
+2. [Bölüm 02 · Typedefs](https://www.youtube.com/watch?v=QmNuOtjZxPI&list=PLITtB5vR1x3U)
+3. [Bölüm 03 · Class tasarımı](https://www.youtube.com/watch?v=VbGiSAF1qiQ&list=PLITtB5vR1x3U)
 
 ## Konular
 
