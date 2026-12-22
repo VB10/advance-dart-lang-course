@@ -22,4 +22,31 @@ void main() {
     expect(find.text('Ödeme ekranı açılamadı'), findsOneWidget);
     expect(find.text('Adres ekle'), findsOneWidget);
   });
+
+  testWidgets('each new card shows the broken and the working screen', (
+    tester,
+  ) async {
+    final pages = CollectionExamples().build();
+    Future<void> show(int page) => tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ListView(
+            children: [pages[page].negative, pages[page].positive],
+          ),
+        ),
+      ),
+    );
+
+    await show(1);
+    expect(find.text('Sepete taşı (0)'), findsOneWidget);
+    expect(find.text('Sepete taşı (1)'), findsOneWidget);
+
+    await show(2);
+    expect(find.text('Ürün sayfası açılamadı'), findsOneWidget);
+    expect(find.text('İndirim'), findsOneWidget);
+
+    await show(6);
+    expect(find.text('Bio eklenmemiş'), findsOneWidget);
+    expect(find.text('Kahve sever'), findsOneWidget);
+  });
 }

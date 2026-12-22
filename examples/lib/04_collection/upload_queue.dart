@@ -23,8 +23,15 @@ final class UploadQueue {
   ];
 
   List<String> order(List<Upload> uploads) {
-    final queue = PriorityQueue<Upload>((a, b) => a.priority.compareTo(b.priority))
-      ..addAll(uploads);
-    return [for (final upload in queue.toList()) upload.name]; // ID first
+    // The index is the second key: a heap does not keep the order of equal priorities.
+    final queue = PriorityQueue<(int, Upload)>((a, b) {
+      final byPriority = a.$2.priority.compareTo(b.$2.priority);
+      return byPriority != 0 ? byPriority : a.$1.compareTo(b.$1);
+    })..addAll(uploads.indexed);
+    final names = <String>[];
+    while (queue.isNotEmpty) {
+      names.add(queue.removeFirst().$2.name); // ID first, then photos 1, 2, 3
+    }
+    return names;
   }
 }

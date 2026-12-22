@@ -3,9 +3,10 @@ import 'package:dart_advance_example/features/04_collection/model/address_book.d
 import 'package:dart_advance_example/features/04_collection/model/cart_history.dart';
 import 'package:dart_advance_example/features/04_collection/model/filter_draft.dart';
 import 'package:dart_advance_example/features/04_collection/model/order_history.dart';
-import 'package:dart_advance_example/features/04_collection/model/price_sort.dart';
-import 'package:dart_advance_example/features/04_collection/model/product_grid.dart';
-import 'package:dart_advance_example/features/04_collection/model/upload_queue.dart';
+import 'package:dart_advance_example/features/04_collection/model/rating_sort.dart';
+import 'package:dart_advance_example/features/04_collection/model/wishlist_selection.dart';
+import 'package:dart_advance_example/features/04_collection/model/product_tags.dart';
+import 'package:dart_advance_example/features/04_collection/model/profile_patch.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -59,50 +60,52 @@ void main() {
     });
   });
 
-  group('ProductGrid', () {
-    final products = List.generate(7, (i) => '$i');
-    test('sublist overruns the last row', () {
-      expect(() => ProductGrid().rowsWrong(products), throwsRangeError);
-    });
-    test('slices keeps the remainder', () {
-      expect(ProductGrid().rows(products).map((r) => r.length), [3, 3, 1]);
-    });
-  });
-
-  group('PriceSort', () {
+  group('RatingSort', () {
     const products = [
-      Product('Kupa', 19.9),
-      Product('Defter', 19.5),
-      Product('Kalem', 12),
+      Product('Kupa', 4.5),
+      Product('Termos', 4.9),
+      Product('Defter', 3.2),
     ];
-    test('toInt comparator treats 19.9 and 19.5 as equal', () {
-      expect(PriceSort().ascendingWrong(products).map((p) => p.name), [
-        'Kalem',
+    test('toInt comparator treats 4.9 and 4.5 as equal', () {
+      expect(RatingSort().highestWrong(products).map((p) => p.name), [
         'Kupa',
+        'Termos',
         'Defter',
       ]);
     });
-    test('sortedBy orders by price and leaves the source alone', () {
-      expect(PriceSort().ascending(products).map((p) => p.name), [
-        'Kalem',
-        'Defter',
+    test('sortedBy orders by rating and leaves the source alone', () {
+      expect(RatingSort().highest(products).map((p) => p.name), [
+        'Termos',
         'Kupa',
+        'Defter',
       ]);
       expect(products.first.name, 'Kupa');
     });
   });
 
-  group('UploadQueue', () {
-    const uploads = [
-      Upload('a', priority: 2),
-      Upload('b', priority: 2),
-      Upload('kimlik', priority: 0),
-    ];
-    test('a List keeps insertion order', () {
-      expect(UploadQueue().orderWrong(uploads).first, 'a');
+  group('WishlistSelection', () {
+    final wishlist = WishlistSelection();
+    test('a lazy map loses the tick on the next read', () {
+      final items = wishlist.itemsWrong(['Kahve', 'Kupa']);
+      wishlist.select(items, 1);
+      expect(items.map((i) => i.selected), [false, false]);
     });
-    test('PriorityQueue puts the ID first', () {
-      expect(UploadQueue().order(uploads).first, 'kimlik');
+    test('toList keeps the tick', () {
+      final items = wishlist.items(['Kahve', 'Kupa']);
+      wishlist.select(items, 1);
+      expect(items.map((i) => i.selected), [false, true]);
+    });
+  });
+
+  group('ProductTags', () {
+    const json = <Object?>['Yeni', null, 'İndirim'];
+    test('cast throws on read, not on parse', () {
+      final labels = ProductTags().labelsWrong(json);
+      expect(labels.first, 'Yeni');
+      expect(labels.toList, throwsA(isA<TypeError>()));
+    });
+    test('whereType skips the null', () {
+      expect(ProductTags().labels(json), ['Yeni', 'İndirim']);
     });
   });
 
@@ -116,6 +119,20 @@ void main() {
       final (before, after) = CartHistory().add(['Kahve'].lock, 'Termos');
       expect(before, ['Kahve'].lock);
       expect(after, ['Kahve', 'Termos'].lock);
+    });
+  });
+
+  group('ProfilePatch', () {
+    const stored = {'name': 'Ayse', 'bio': 'Kahve sever'};
+    final patch = ProfilePatch();
+    test('a null bio in the body erases the stored one', () {
+      final body = patch.bodyWrong(name: 'Ayşe');
+      expect(patch.apply(stored, body), {'name': 'Ayşe', 'bio': null});
+    });
+    test('?bio leaves the key out and the stored bio stays', () {
+      final body = patch.body(name: 'Ayşe');
+      expect(body, {'name': 'Ayşe'});
+      expect(patch.apply(stored, body)['bio'], 'Kahve sever');
     });
   });
 }

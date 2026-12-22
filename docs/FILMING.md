@@ -268,17 +268,33 @@ Bölüm sonunda kural dosyasındaki **Pekiştirme** iki alıştırmasını ver; 
 
 ## Bölüm 04 · Collection
 
-**Neden:** boş listede çöken ekranlar, sırasız gelen veride bozulan başlıklar, identity `==` yüzünden yanlış açık kalan butonlar ve yerinde değişen state en sık koleksiyon hatalarıdır. `package:collection` bunların çoğunu tek çağrıyla çözer.
+**Neden:** boş listede ya da API'den gelen `null`'da çöken ekranlar, tembel `map` yüzünden kaybolan seçim, sırasız gelen veride bozulan başlıklar, identity `==` yüzünden yanlış açık kalan butonlar, null gönderilip silinen alanlar ve yerinde değişen state en sık koleksiyon hatalarıdır. `dart:core` ve `package:collection` bunların çoğunu tek çağrıyla çözer.
 
 ### 1. Belki yok: `firstWhereOrNull` (package:collection)
 - **Aç:** `examples/lib/04_collection/address_book.dart`
-- **Söyle:** `firstWhere` eşleşme yoksa `StateError` atar; `orElse` nullable olmayan tip ister. `firstWhereOrNull` null döner. Koşulsuz olanlar (`firstOrNull`, `lastOrNull`, `singleOrNull`, `elementAtOrNull`) 3.0'dan beri `dart:core`'da.
+- **Söyle:** `firstWhere` eşleşme yoksa `StateError` atar; `orElse` nullable olmayan tip ister. `firstWhereOrNull` null döner. Koşulsuz olanlar (`firstOrNull`, `lastOrNull`, `singleOrNull`, `elementAtOrNull`) 3.0'dan beri `dart:core`'da. Aynı hata boş sepette `reduce` ile toplamda da çıkar; `fold` ya da `.sum` 0 verir.
 - **Tuzak:** varsayılan adresi olmayan yeni kullanıcıda ödeme ekranı `StateError: No element` ile açılmaz (test: "firstWhere throws when there is no default").
 - **Düzelt:** "/dartadvance Projemde firstWhere, singleWhere, lastWhere ve boş olabilecek listede first/last kullanan yerleri bul. firstWhereOrNull (koşulsuzsa dart:core firstOrNull) ile düzelt, boş durum için test yaz."
 - **Üret:** "/dartadvance Bana ödeme ekranı için varsayılan teslimat adresini seçen bir sınıf yaz; adres yoksa null dönsün, ekran "Adres ekle" göstersin."
 - **Kıyasla:** belki-yok aramalarında `firstWhere`/`first` kalmaz; boş durum test edilir; `dart analyze` temiz.
 
-### 2. Başlık altında liste: `groupBy`
+### 2. Tembel `map`: seçim için `toList`
+- **Aç:** `examples/lib/04_collection/wishlist_selection.dart`
+- **Söyle:** `map` hazır bir liste vermez; elemanları her okumada sıfırdan üretir (tembel `Iterable`). Dokununca bir Kupa üretilir ve işaretlenir; ekran çizilirken yeni, işaretsiz bir Kupa üretilir. İkisi ayrı nesnedir. `toList()` ürünleri bir kez üretip saklar: dokunulan da çizilen de aynı Kupa olur. Büyük ekranda seçimi satırda değil, state'te değişmez bir `Set` (seçili id'ler) olarak tutmak daha sağlamdır.
+- **Tuzak:** işaretlenen Kupa seçili görünmez, "Sepete taşı" kapalı kalır (test: "a lazy map loses the tick on the next read").
+- **Düzelt:** "/dartadvance Projemde map/where sonucunu toList() olmadan alanda ya da state'te tutan ve birden çok kez okuyan yerleri bul. Bir kez toList() ile kur; seçimin ikinci okumada korunduğunu test et."
+- **Üret:** "/dartadvance Bana favori listesinde çoklu seçim tutan bir sınıf yaz: isimlerden satırları bir kez kursun, seçilen satır seçili kalsın."
+- **Kıyasla:** alanda ya da state'te tembel `Iterable` kalmaz; seçim ikinci okumada korunur; `dart analyze` temiz.
+
+### 3. Karışık JSON listesi: `cast` değil `whereType`
+- **Aç:** `examples/lib/04_collection/product_tags.dart`
+- **Söyle:** `cast<String>()` hemen kontrol etmez, elemanı okurken dener; hata JSON okunurken değil ekran çizilirken çıkar. `whereType<String>()` yalnız `String` olanları alır, null da elenir. Eleman zorunluysa `whereType` onu sessizce atar; o zaman parse sırasında hata ver.
+- **Tuzak:** etiketlerden biri null gelince ürün sayfası çizilirken `TypeError` atar (test: "cast throws on read, not on parse").
+- **Düzelt:** "/dartadvance Projemde JSON listesinde cast<T>() ya da where((e) => e != null) kullanan yerleri bul. Bozuk eleman atlanabiliyorsa whereType<T>() ile düzelt, zorunluysa parse sırasında hata ver; içinde null olan listeyle test yaz."
+- **Üret:** "/dartadvance Bana API'den gelen ürün etiketlerini okuyan bir sınıf yaz; null ya da yanlış tipte etiket gelirse atlasın."
+- **Kıyasla:** JSON listesinde `cast` kalmaz; null içeren listeyle test; `dart analyze` temiz.
+
+### 4. Başlık altında liste: `groupBy`
 - **Aç:** `examples/lib/04_collection/order_history.dart`
 - **Söyle:** `groupBy(items, key)` `Map<K, List<V>>` kurar; ilk görülen anahtarın sırası korunur. Elle gruplama listenin sıralı geldiğini varsayar.
 - **Tuzak:** API listeyi duruma göre sıralı gönderince "Ekim" başlığı iki kez çıkar (test: "consecutive headers repeat a month").
@@ -286,15 +302,40 @@ Bölüm sonunda kural dosyasındaki **Pekiştirme** iki alıştırmasını ver; 
 - **Üret:** "/dartadvance Bana sipariş geçmişini ay başlıkları altında gösteren bir bölüm listesi kuran sınıf yaz."
 - **Kıyasla:** her başlık bir kez; sırasız girdiyle test; `dart analyze` temiz.
 
-### 3. İçerik eşitliği: `ListEquality` / `SetEquality` / `DeepCollectionEquality`
+### 5. Sıralama: `sortedBy` ve doğru karşılaştırıcı
+- **Aç:** `examples/lib/04_collection/rating_sort.dart`
+- **Söyle:** Karşılaştırıcı `int` döndürür; `(a - b).toInt()` küçük farkları 0 yapar; `sort` eşit saydıklarının sırasını garanti etmez, sonuç şansa kalır. `sortedBy` anahtarı `compareTo` ile karşılaştırır ve yeni liste döndürür, kaynağa dokunmaz. Para zaten kuruş `int`'tir (bölüm 01); bu hata puan, mesafe gibi gerçekten ondalıklı değerlerde çıkar.
+- **Tuzak:** 4,9 ile 4,5 eşit sayılır, "En yüksek puan" 4,5'i önce gösterir (test: "toInt comparator treats 4.9 and 4.5 as equal").
+- **Düzelt:** "/dartadvance Projemde sort karşılaştırıcısında çıkarma (a - b), toInt ya da round kullanan yerleri ve kaynağı yerinde sıralayan sort çağrılarını bul. sortedBy / compareTo ile düzelt, birbirine yakın değerlerle test yaz."
+- **Üret:** "/dartadvance Bana ürün listesini puana göre yüksekten düşüğe sıralayan, kaynak listeyi değiştirmeyen bir sınıf yaz."
+- **Kıyasla:** karşılaştırıcıda çıkarma/`toInt` kalmaz; yakın değerlerle test; `dart analyze` temiz.
+
+### 6. İçerik eşitliği: `ListEquality` / `SetEquality` / `DeepCollectionEquality`
 - **Aç:** `examples/lib/04_collection/filter_draft.dart`
-- **Söyle:** `List`, `Set`, `Map` için `==` nesneye bakar: `{'a'} == {'a'}` false. Equality sınıfları içeriği karşılaştırır; koleksiyon alanlı sınıfın `==` ve `hashCode`'u aynı Equality ile yazılır.
+- **Söyle:** `List`, `Set`, `Map` için `==` nesneye bakar: `{'a'} == {'a'}` false (yalnız aynı `const` değerler true verir). Equality sınıfları içeriği karşılaştırır; koleksiyon alanlı sınıfın `==` ve `hashCode`'u aynı Equality ile yazılır.
 - **Tuzak:** filtre sheet'inde hiçbir şey değişmeden "Uygula" açık kalır (test: "!= on sets compares identity").
 - **Düzelt:** "/dartadvance Projemde iki List, Set ya da Map'i == veya != ile karşılaştıran yerleri ve koleksiyon alanı olan sınıfların == metotlarını bul. ListEquality, SetEquality ya da DeepCollectionEquality ile düzelt, aynı içerikli iki ayrı nesneyle test yaz."
 - **Üret:** "/dartadvance Bana filtre sheet'i için uygulanan ve taslak seçimi karşılaştıran, değişiklik yoksa "Uygula"yı kapatan bir sınıf yaz."
 - **Kıyasla:** koleksiyonlar `==`/`!=` ile karşılaştırılmaz; aynı içerikli iki ayrı nesneyle test; `dart analyze` temiz.
 
-### 4. Parçalara bölmek: `slices`
+### 7. Null-aware element `?` (3.8)
+- **Aç:** `examples/lib/04_collection/profile_patch.dart`
+- **Söyle:** `{'bio': bio}` null değeri de gönderir; `'bio': ?bio` null ise anahtarı hiç eklemez. Liste ve widget listesinde de aynı: `[?subtitle]`. Sınırı: JSON Merge Patch'te null "bu alanı sil" demektir (RFC 7396); `?bio` "değişmedi" ile "bilerek silindi"yi ayıramaz, silmek için null'ı açıkça gönder: `{'bio': null}`.
+- **Tuzak:** yalnız adı değişen PATCH `"bio": null` gönderir, sunucu kayıtlı bio'yu siler (test: "a null bio in the body erases the stored one").
+- **Düzelt:** "/dartadvance Projemde istek gövdesi, query parametresi ya da widget listesi kurarken null değeri gönderen veya if (x != null) yazan yerleri bul. 'key': ?value ve ?widget ile düzelt, gönderilen gövdeyi testle kontrol et. SDK 3.8 altındaysa önce söyle."
+- **Üret:** "/dartadvance Bana profil düzenleme için yalnız değişen alanları gönderen bir PATCH gövdesi kuran sınıf yaz."
+- **Kıyasla:** istek gövdesinde null alan gitmez; gönderilen gövde testle kontrol edilir; `dart analyze` temiz.
+
+
+### 8. Değiştirilemez state: `IList` (fast_immutable_collections)
+- **Aç:** `examples/lib/04_collection/cart_history.dart`
+- **Söyle:** `List.add` yerinde değiştirir; önceki state aynı listeyi tuttuğu için o da değişir. `IList` değiştirilemez: `add` yeni liste döndürür, `==` elemanları karşılaştırır (elemanların sınıfı da değişmez olmalı), büyük listede yapısal paylaşımla hızlıdır. Yalnız dışarıya açmamak yetiyorsa `UnmodifiableListView` (`dart:collection`).
+- **Tuzak:** sepete eklenen Termos "Geri al" sonrası da sepette kalır (test: "List.add changes the previous state too").
+- **Düzelt:** "/dartadvance Projemde state sınıflarında List/Set/Map alanlarını yerinde değiştiren (add, remove, ..add, []=) yerleri bul. IList/ISet/IMap'e geç ya da yeni koleksiyon üret; önceki state'in değişmediğini test et."
+- **Üret:** "/dartadvance Bana 'Geri al' destekli sepet state'i yaz: her ekleme yeni state üretsin, öncekiler değişmesin. fast_immutable_collections kullan."
+- **Kıyasla:** state'te yerinde değiştirilen koleksiyon kalmaz; önceki state'in değişmediği testle görülür; `dart analyze` temiz.
+
+### 9. Parçalara bölmek: `slices` (videoda yok, kural dosyasında)
 - **Aç:** `examples/lib/04_collection/product_grid.dart`
 - **Söyle:** `slices(n)` listeyi n'lik parçalara böler, son parça kalan kadardır. Elle `sublist(i, i + n)` son parçada uzunluğu aşar.
 - **Tuzak:** 7 ürün satırda 3'erli bölünürken son satırda `RangeError` atar, ürünler yüklenmez (test: "sublist overruns the last row").
@@ -302,38 +343,13 @@ Bölüm sonunda kural dosyasındaki **Pekiştirme** iki alıştırmasını ver; 
 - **Üret:** "/dartadvance Bana ürünleri her satırda 3 tane olacak şekilde satırlara bölen bir sınıf yaz."
 - **Kıyasla:** elle `sublist` ile bölme kalmaz; n'e tam bölünmeyen uzunlukla test; `dart analyze` temiz.
 
-### 5. Sıralama: `sortedBy` ve doğru karşılaştırıcı
-- **Aç:** `examples/lib/04_collection/price_sort.dart`
-- **Söyle:** Karşılaştırıcı `int` döndürür; `(a - b).toInt()` küçük farkları 0 yapar. `sortedBy` anahtarı `compareTo` ile karşılaştırır ve yeni liste döndürür, kaynağa dokunmaz.
-- **Tuzak:** 19,90 ₺ ile 19,50 ₺ eşit sayılır, "Fiyat: artan" 19,90'ı önce gösterir (test: "toInt comparator treats 19.9 and 19.5 as equal").
-- **Düzelt:** "/dartadvance Projemde sort karşılaştırıcısında çıkarma (a - b), toInt ya da round kullanan yerleri ve kaynağı yerinde sıralayan sort çağrılarını bul. sortedBy / compareTo ile düzelt, yakın fiyatlarla test yaz."
-- **Üret:** "/dartadvance Bana ürün listesini fiyata göre artan ve azalan sıralayan, kaynak listeyi değiştirmeyen bir sınıf yaz."
-- **Kıyasla:** karşılaştırıcıda çıkarma/`toInt` kalmaz; yakın fiyatlarla test; `dart analyze` temiz.
-
-### 6. Öncelik kuyruğu: `PriorityQueue`
+### 10. Öncelik kuyruğu: `PriorityQueue` (videoda yok, kural dosyasında)
 - **Aç:** `examples/lib/04_collection/upload_queue.dart`
-- **Söyle:** `PriorityQueue` heap'tir: ekleme ve `removeFirst` O(log n), en öncelikli eleman hep başta. Liste ya da `Queue` eklenme sırasıyla verir. Eşit öncelikte ekleniş sırası garanti değil; gerekiyorsa ikinci anahtar ekle.
+- **Söyle:** `PriorityQueue` heap'tir: ekleme ve `removeFirst` O(log n), en öncelikli eleman hep başta. Liste ya da `Queue` eklenme sırasıyla verir. Eşit öncelikte ekleniş sırası garanti değil; örnek bu yüzden ikinci anahtar olarak sıra numarasını kullanır.
 - **Tuzak:** en son seçilen kimlik fotoğrafı 4. sırada bekler, onay gecikir (test: "a List keeps insertion order").
 - **Düzelt:** "/dartadvance Projemde öncelikli iş kuyruğu (yükleme, bildirim, senkronizasyon) tutup her eklemede sort çağıran ya da öncelik yerine eklenme sırasını kullanan yerleri bul. PriorityQueue ile düzelt, sona eklenen yüksek öncelikli işle test yaz."
 - **Üret:** "/dartadvance Bana belge yükleme kuyruğu yaz: kimlik gibi öncelikli belgeler, sonradan eklense de önce yüklensin."
 - **Kıyasla:** öncelikli kuyrukta her eklemede `sort` kalmaz; sona eklenen yüksek öncelikli işle test; `dart analyze` temiz.
-
-### 7. Değiştirilemez state: `IList` (fast_immutable_collections)
-- **Aç:** `examples/lib/04_collection/cart_history.dart`
-- **Söyle:** `List.add` yerinde değiştirir; önceki state aynı listeyi tuttuğu için o da değişir. `IList` değiştirilemez: `add` yeni liste döndürür, eşitlik içeriğe bakar, büyük listede yapısal paylaşımla hızlıdır. Yalnız dışarıya açmamak yetiyorsa `UnmodifiableListView` (`dart:collection`).
-- **Tuzak:** sepete eklenen Termos "Geri al" sonrası da sepette kalır (test: "List.add changes the previous state too").
-- **Düzelt:** "/dartadvance Projemde state sınıflarında List/Set/Map alanlarını yerinde değiştiren (add, remove, ..add, []=) yerleri bul. IList/ISet/IMap'e geç ya da yeni koleksiyon üret; önceki state'in değişmediğini test et."
-- **Üret:** "/dartadvance Bana 'Geri al' destekli sepet state'i yaz: her ekleme yeni state üretsin, öncekiler değişmesin. fast_immutable_collections kullan."
-- **Kıyasla:** state'te yerinde değiştirilen koleksiyon kalmaz; önceki state'in değişmediği testle görülür; `dart analyze` temiz.
-
-### 8. Null-aware element `?` (3.8)
-- **Aç:** `examples/lib/04_collection/profile_patch.dart`
-- **Söyle:** `{'bio': bio}` null değeri de gönderir; `'bio': ?bio` null ise anahtarı hiç eklemez. Liste ve widget listesinde de aynı: `[?subtitle]`.
-- **Tuzak:** yalnız adı değişen PATCH `"bio": null` gönderir, sunucu kayıtlı bio'yu siler (test: "a null bio in the body erases the stored one").
-- **Düzelt:** "/dartadvance Projemde istek gövdesi, query parametresi ya da widget listesi kurarken null değeri gönderen veya if (x != null) yazan yerleri bul. 'key': ?value ve ?widget ile düzelt, gönderilen gövdeyi testle kontrol et. SDK 3.8 altındaysa önce söyle."
-- **Üret:** "/dartadvance Bana profil düzenleme için yalnız değişen alanları gönderen bir PATCH gövdesi kuran sınıf yaz."
-- **Kıyasla:** istek gövdesinde null alan gitmez; gönderilen gövde testle kontrol edilir; `dart analyze` temiz.
-
 
 ---
 
