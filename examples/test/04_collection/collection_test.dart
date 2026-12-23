@@ -3,7 +3,9 @@ import 'package:dartadvance_examples/04_collection/address_book.dart';
 import 'package:dartadvance_examples/04_collection/cart_history.dart';
 import 'package:dartadvance_examples/04_collection/filter_draft.dart';
 import 'package:dartadvance_examples/04_collection/order_history.dart';
-import 'package:dartadvance_examples/04_collection/price_sort.dart';
+import 'package:dartadvance_examples/04_collection/rating_sort.dart';
+import 'package:dartadvance_examples/04_collection/wishlist_selection.dart';
+import 'package:dartadvance_examples/04_collection/product_tags.dart';
 import 'package:dartadvance_examples/04_collection/product_grid.dart';
 import 'package:dartadvance_examples/04_collection/upload_queue.dart';
 import 'package:dartadvance_examples/04_collection/profile_patch.dart';
@@ -70,26 +72,52 @@ void main() {
     });
   });
 
-  group('price_sort', () {
+  group('rating_sort', () {
     const products = [
-      Product('Kupa', 19.9),
-      Product('Defter', 19.5),
-      Product('Kalem', 12),
+      Product('Kupa', 4.5),
+      Product('Termos', 4.9),
+      Product('Defter', 3.2),
     ];
-    test('toInt comparator treats 19.9 and 19.5 as equal', () {
-      expect(PriceSort().ascendingWrong(products).map((p) => p.name), [
-        'Kalem',
+    test('toInt comparator treats 4.9 and 4.5 as equal', () {
+      expect(RatingSort().highestWrong(products).map((p) => p.name), [
         'Kupa',
+        'Termos',
         'Defter',
       ]);
     });
-    test('sortedBy orders by price and leaves the source alone', () {
-      expect(PriceSort().ascending(products).map((p) => p.name), [
-        'Kalem',
-        'Defter',
+    test('sortedBy orders by rating and leaves the source alone', () {
+      expect(RatingSort().highest(products).map((p) => p.name), [
+        'Termos',
         'Kupa',
+        'Defter',
       ]);
       expect(products.first.name, 'Kupa');
+    });
+  });
+
+  group('wishlist_selection', () {
+    final wishlist = WishlistSelection();
+    test('a lazy map loses the tick on the next read', () {
+      final items = wishlist.itemsWrong(['Kahve', 'Kupa']);
+      wishlist.select(items, 1);
+      expect(items.map((i) => i.selected), [false, false]);
+    });
+    test('toList keeps the tick', () {
+      final items = wishlist.items(['Kahve', 'Kupa']);
+      wishlist.select(items, 1);
+      expect(items.map((i) => i.selected), [false, true]);
+    });
+  });
+
+  group('product_tags', () {
+    const json = <Object?>['Yeni', null, 'İndirim'];
+    test('cast throws on read, not on parse', () {
+      final labels = ProductTags().labelsWrong(json);
+      expect(labels.first, 'Yeni');
+      expect(labels.toList, throwsA(isA<TypeError>()));
+    });
+    test('whereType skips the null', () {
+      expect(ProductTags().labels(json), ['Yeni', 'İndirim']);
     });
   });
 
@@ -97,6 +125,7 @@ void main() {
     const uploads = [
       Upload('a', priority: 2),
       Upload('b', priority: 2),
+      Upload('c', priority: 2),
       Upload('kimlik', priority: 0),
     ];
     test('a List keeps insertion order', () {
@@ -104,6 +133,9 @@ void main() {
     });
     test('PriorityQueue puts the ID first', () {
       expect(UploadQueue().order(uploads).first, 'kimlik');
+    });
+    test('equal priorities keep insertion order', () {
+      expect(UploadQueue().order(uploads), ['kimlik', 'a', 'b', 'c']);
     });
   });
 
